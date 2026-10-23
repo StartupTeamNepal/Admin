@@ -24,31 +24,29 @@ export interface UpdateMenuItemVariantRequest {
 }
 
 export interface CreateMenuItemRequest {
-  categoryId: string;
   name: string;
-  description: string;
+  description?: string | null;
   basePrice: number;
-  imageUrl: string;
+  imageUrl?: string | null;
   isAvailable: boolean;
   preparationTime: number;
   isSpecialOffer: boolean;
-  specialOfferPrice: number;
+  specialOfferPrice?: number | null;
   displayOrder: number;
-  variants: CreateMenuItemVariantRequest[];
+  variants?: CreateMenuItemVariantRequest[] | null;
 }
 
 export interface UpdateMenuItemRequest {
-  categoryId: string;
   name: string;
-  description: string;
+  description?: string | null;
   basePrice: number;
-  imageUrl: string;
+  imageUrl?: string | null;
   isAvailable: boolean;
   preparationTime: number;
   isSpecialOffer: boolean;
-  specialOfferPrice: number;
+  specialOfferPrice?: number | null;
   displayOrder: number;
-  variants: UpdateMenuItemVariantRequest[];
+  variants?: UpdateMenuItemVariantRequest[] | null;
 }
 
 export interface MenuItem {
@@ -128,32 +126,19 @@ export const getMenuItemById = async (
 
  
 // POST - Create Menu Item
- 
-
-
- // POST - Create Menu Item
-
 export const createMenuItem = async (
-  data: FormData
+  categoryId: string,
+  data: CreateMenuItemRequest
 ): Promise<MenuItemResponse> => {
   const response = await api.post<MenuItemResponse>(
-    "/api/admin/v1/menu-items",
-    data,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    }
+    `/api/admin/v1/menu-items?categoryId=${encodeURIComponent(categoryId)}`,
+    data
   );
 
   return response.data;
 };
 
-
- 
 // PUT - Update Menu Item
- 
-
 export const updateMenuItem = async (
   id: string,
   data: UpdateMenuItemRequest
@@ -166,10 +151,7 @@ export const updateMenuItem = async (
   return response.data;
 };
 
- 
 // DELETE - Delete Menu Item
- 
-
 export const deleteMenuItem = async (
   id: string
 ): Promise<MenuItemResponse> => {
@@ -180,13 +162,12 @@ export const deleteMenuItem = async (
   return response.data;
 };
 
-
-
 export interface ImageUploadResponse {
   success: boolean;
   message: string;
   data: {
-    imageUrl: string;
+    objectKey: string;
+    accessUrl: string;
   };
   errors: unknown;
 }
@@ -198,9 +179,15 @@ export const uploadMenuItemImage = async (
   formData.append("file", image);
 
   const response = await api.post<ImageUploadResponse>(
-    "/api/admin/v1/uploads",
-    formData
+    "/api/admin/v1/uploads?directory=menu-items",
+    formData,
+    {
+      headers: {
+        "Content-Type": undefined,
+      },
+    }
   );
 
   return response.data;
 };
+

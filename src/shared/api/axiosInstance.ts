@@ -7,7 +7,7 @@ import {
   clearTokens,
 } from './authStorage';
 
-const baseURL = import.meta.env.VITE_API_URL || '';
+const baseURL = (import.meta.env.VITE_API_URL || '').trim();
 
 const api = axios.create({
   baseURL,
@@ -23,7 +23,13 @@ const refreshClient = axios.create({
 });
 
 const REFRESH_URL = '/api/admin/v1/auth/refresh-token';
-const AUTH_PATHS = ['/auth/login', '/auth/refresh-token', '/auth/register', '/auth/verify'];
+const AUTH_PATHS = [
+  '/auth/login',
+  '/auth/refresh-token',
+  '/auth/register',
+  '/auth/verify',
+  '/refresh-token',
+];
 
 const isAuthUrl = (url = '') => AUTH_PATHS.some((p) => url.includes(p));
 
@@ -38,7 +44,9 @@ function isExpiredSoon(bufferMs = 30_000): boolean {
 
 function logout() {
   clearTokens();
-  window.location.href = '/login';
+  if (window.location.pathname !== '/login') {
+    window.location.href = '/login';
+  }
 }
 
 // One shared in-flight refresh for all callers
@@ -57,14 +65,15 @@ function refreshAccessToken(): Promise<string> {
       });
 
       const payload = res.data?.data ?? res.data;
-      if (!payload?.token) throw new Error('Invalid refresh response');
+      const newToken = payload?.token || payload?.accessToken;
+      if (!newToken) throw new Error('Invalid refresh response');
 
       setTokens({
-        accessToken: payload.token,
-        refreshToken: payload.refreshToken,
-        expiresAt: payload.expiresAt,
+        accessToken: newToken,
+        refreshToken: payload?.refreshToken || refreshToken,
+        expiresAt: payload?.expiresAt,
       });
-      return payload.token as string;
+      return newToken as string;
     })().finally(() => {
       refreshPromise = null;
     });

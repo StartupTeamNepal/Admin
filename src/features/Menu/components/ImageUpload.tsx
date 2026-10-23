@@ -68,11 +68,19 @@ export default function ImageUpload({
     try {
       const response = await uploadMenuItemImage(file);
 
-      if (!response.success || !response.data?.imageUrl) {
+      const objectKey = response.data?.objectKey;
+      const previewUrl = response.data?.accessUrl;
+
+      if (!response.success || !objectKey) {
         throw new Error(response.message || "Image upload failed.");
       }
 
-      onImageUrlChange(response.data.imageUrl);
+      if (previewUrl) {
+        setImagePreview(previewUrl);
+      }
+
+      // Save objectKey to record
+      onImageUrlChange(objectKey);
     } catch (err) {
       console.error("Image upload failed:", err);
 
