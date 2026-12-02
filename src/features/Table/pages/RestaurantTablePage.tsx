@@ -8,6 +8,7 @@ import {
   getTables,
   createTable,
   updateTable,
+  deleteTable
 } from "../api/links";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -165,6 +166,34 @@ export default function TableGrid() {
     }
   };
 
+  // Delete table
+  const handleDeleteTable = async (tableId: string) => {
+
+    try {
+      const response = await deleteTable(tableId);
+
+      if (!response.success) {
+        toast.error(
+          response.message || "Failed to delete table"
+        );
+        return;
+      }
+
+      setTables((prev) =>
+        prev.filter((table) => table.id !== tableId)
+      );
+      toast.success(
+        response.message || "Table deleted successfully"
+      );
+    } catch (error: any) {
+      console.error("Delete table error:", error);
+
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to delete table. Please try again."
+      );
+    }
+  }
 const handleOpenEdit = async () => {
   if (selectedTableId === null) {
     toast.error("Please select a table first.");
@@ -281,6 +310,8 @@ const handleOpenEdit = async () => {
           onViewOrders={(tableId) => {
             console.log("View orders for table:", tableId);
           }}
+          onDelete = {(tableId) => {
+            handleDeleteTable(tableId)}}
         />
           ))}
         </div>
