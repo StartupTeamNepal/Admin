@@ -102,3 +102,13 @@ export const toggleTable = async (
   return response.data;
 };
 
+// DELETE
+export const deleteTable = async (
+  id: string
+) : Promise<TableResponse> => {
+  const response = await api.delete<TableResponse>(
+    `/api/admin/v1/tables/tables/${id}`
+  );
+
+  return response.data; 
+};
