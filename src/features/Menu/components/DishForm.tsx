@@ -227,52 +227,42 @@ export default function DishForm({
       return;
     }
 
-    const formData = new FormData();
-
-    formData.append("categoryId", String(category.id));
-    formData.append("name", name.trim());
-    formData.append("description", description.trim());
-    formData.append("basePrice", String(Number(basePrice)));
-
-    if (imageUrl) {
-      formData.append("imageUrl", imageUrl);
-    }
-
-    formData.append("isAvailable", String(isAvailable));
-    formData.append("preparationTime", String(Number(preparationTime)));
-    formData.append("isSpecialOffer", String(isSpecialOffer));
-
-    formData.append(
-      "specialOfferPrice",
-      isSpecialOffer ? String(Number(specialOfferPrice)) : ""
-    );
-
-    formData.append("displayOrder", String(Number(displayOrder)));
-
-    formData.append(
-      "variants",
-      JSON.stringify(
-        variants.map((variant) => ({
-          name: variant.name.trim(),
-          additionalPrice: Number(variant.additionalPrice),
-          isAvailable: variant.isAvailable,
-        }))
-      )
-    );
+    const payload: CreateMenuItemRequest = {
+      name: name.trim(),
+      description: description.trim() || null,
+      basePrice: Number(basePrice),
+      imageUrl: imageUrl || null,
+      isAvailable,
+      preparationTime: Number(preparationTime),
+      isSpecialOffer,
+      specialOfferPrice: isSpecialOffer ? Number(specialOfferPrice) : null,
+      displayOrder: Number(displayOrder),
+      variants: variants.map((variant) => ({
+        name: variant.name.trim(),
+        additionalPrice: Number(variant.additionalPrice),
+        isAvailable: variant.isAvailable,
+      })),
+    };
 
     try {
       setLoading(true);
       setError(null);
 
-      await createMenuItem(formData);
+      await createMenuItem(String(category.id), payload);
 
       onSuccess?.();
       navigate("/menu");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to create menu item:", error);
+      const serverErrors = error?.response?.data?.errors;
+      let serverMsg =
+        error?.response?.data?.message || error?.response?.data?.title;
+      if (serverErrors && typeof serverErrors === "object") {
+        serverMsg = Object.values(serverErrors).flat().join(" ");
+      }
 
       setError(
-        "Couldn't save the dish. Check the details and try again."
+        serverMsg || "Couldn't save the dish. Check the details and try again."
       );
     } finally {
       setLoading(false);
