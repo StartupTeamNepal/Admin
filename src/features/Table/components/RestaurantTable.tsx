@@ -13,7 +13,7 @@ export interface RestaurantTableProps {
   isSelected?: boolean;
   onSelect?: () => void;
   onStatusChange?: (newStatus: TableStatus) => void;
-  onDelete?: () => void;
+  onDelete?: (tableId: string) => void ;
   /** Optional hook, called when the orders dialog is opened */
   onViewOrders?: (tableId: string) => void;
 }
@@ -314,7 +314,7 @@ export default function RestaurantTable({
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsMenuOpen(false);
-                  onDelete?.();
+                  onDelete?.(tableId);
                 }}
                 className="flex w-full items-center gap-2 px-4 py-2 text-left text-red-600 hover:bg-slate-100 dark:text-red-400 dark:hover:bg-slate-700"
               >
