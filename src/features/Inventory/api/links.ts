@@ -49,7 +49,7 @@ export interface InventoryItem {
 
 export interface CreateInventoryItemRequest {
   name: string;
-  unit: string;
+  unitId: string;
   pricePerUnit: number;
   totalQuantity: number;
   inventoryCategoryId: string;
