@@ -6,73 +6,35 @@ import { Badge } from '@/components/ui/badge';
 export interface IngredientQuantityRow {
   id: string;
   name: string;
-  quantity: number;
   unit: string;
-  category: string;
-  lastUpdated: string;
+  pricePerUnit: number;
+  totalQuantity: number;
+  categoryName?: string;
+  inventoryCategoryId?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 const INITIAL_DATA: IngredientQuantityRow[] = [
   {
     id: '1',
-    name: 'Yellow Onion',
-    quantity: 18.5,
+    name: 'Tomatoes',
     unit: 'kg',
-    category: 'Produce',
-    lastUpdated: '10 mins ago',
+    pricePerUnit: 2.5,
+    totalQuantity: 50,
   },
   {
     id: '2',
-    name: 'Russet Potato',
-    quantity: 42.0,
+    name: 'Onions',
     unit: 'kg',
-    category: 'Produce',
-    lastUpdated: '1 hour ago',
+    pricePerUnit: 1.8,
+    totalQuantity: 30,
   },
-  {
-    id: '3',
-    name: 'Garlic Cloves',
-    quantity: 2.3,
-    unit: 'kg',
-    category: 'Produce',
-    lastUpdated: '3 hours ago',
-  },
-  {
-    id: '4',
-    name: 'Roma Tomato',
-    quantity: 12.0,
-    unit: 'kg',
-    category: 'Produce',
-    lastUpdated: '25 mins ago',
-  },
-  {
-    id: '5',
-    name: 'Basmati Rice',
-    quantity: 50.0,
-    unit: 'kg',
-    category: 'Dry Goods',
-    lastUpdated: 'Yesterday',
-  },
-  {
-    id: '6',
-    name: 'Olive Oil',
-    quantity: 15.0,
-    unit: 'L',
-    category: 'Pantry',
-    lastUpdated: '2 days ago',
-  },
-  {
-    id: '7',
-    name: 'Whole Milk',
-    quantity: 8.5,
-    unit: 'L',
-    category: 'Dairy',
-    lastUpdated: '4 hours ago',
-  },
+
 ];
 
-export default function IngredientQuantityTable() {
-  const [data] = useState<IngredientQuantityRow[]>(INITIAL_DATA);
+export default function IngredientQuantityTable({ inventoryItems }: { inventoryItems: IngredientQuantityRow[] } ) {
+  const [data] = useState<IngredientQuantityRow[]>(inventoryItems.length === 0 ? INITIAL_DATA : inventoryItems);
 
   // Define Columns
   const columns: ColumnDef<IngredientQuantityRow>[] = [
@@ -86,11 +48,11 @@ export default function IngredientQuantityTable() {
       ),
     },
     {
-      accessorKey: 'quantity',
+      accessorKey: 'totalQuantity',
       header: 'Current Quantity',
       cell: ({ row }) => (
         <div className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">
-          {row.original.quantity}{' '}
+          {row.original.totalQuantity}{' '}
           <span className="text-xs font-normal text-slate-500">
             {row.original.unit}
           </span>
@@ -98,11 +60,29 @@ export default function IngredientQuantityTable() {
       ),
     },
     {
-      accessorKey: 'category',
+      accessorKey: 'pricePerUnit',
+      header: 'Price per Unit',
+      cell: ({ row }) => (
+        <div className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200">
+          ${row.original.pricePerUnit.toFixed(2)}
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'unit',
+      header: 'Unit',
+      cell: ({ row }) => (
+        <span className="text-sm text-slate-600 dark:text-slate-400">
+          {row.original.unit}
+        </span>
+      ),
+    },
+    {
+      accessorKey: '  ',
       header: 'Category',
       cell: ({ row }) => (
         <Badge variant="outline" className="text-slate-600 dark:text-slate-400">
-          {row.original.category}
+          {row.original.categoryName }
         </Badge>
       ),
     },
@@ -111,7 +91,7 @@ export default function IngredientQuantityTable() {
       header: 'Last Updated',
       cell: ({ row }) => (
         <span className="text-xs text-slate-500">
-          {row.original.lastUpdated}
+          {row.original.updatedAt ? new Date(row.original.updatedAt).toLocaleDateString() : 'N/A'}
         </span>
       ),
     },
