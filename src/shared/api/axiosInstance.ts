@@ -8,17 +8,27 @@ import {
 } from './authStorage';
 
 const baseURL = (import.meta.env.VITE_API_URL || '').trim();
+// const apiKey = (import.meta.env.VITE_API_KEY  || '').trim();
+const apiKey = import.meta.env.VITE_X_API_KEY 
+
+console.log('API Key exists:', !!apiKey);
+// console.log('API Key length:', apiKey.length);
 
 const api = axios.create({
   baseURL,
-  headers: { 'Content-Type': 'application/json' },
+  headers: {
+    'Content-Type': 'application/json',
+    'x-api-key': apiKey,
+  },
   timeout: 10000,
 });
 
-// No interceptors, so the refresh call can't loop
 const refreshClient = axios.create({
   baseURL,
-  headers: { 'Content-Type': 'application/json' },
+  headers: {
+    'Content-Type': 'application/json',
+    'x-api-key': apiKey,
+  },
   timeout: 10000,
 });
 
