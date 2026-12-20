@@ -2,11 +2,8 @@ import React from 'react';
 import type { RouteObject } from 'react-router-dom';
 // import { Outlet, Navigate } from 'react-router-dom';
 import { LazyRoute } from '@/routes/LazyRoute';
+import Menupage from '@/features/Menu/pages/Menupage';
 
-const LazyMenu = React.lazy(
-  () => import('@/features/Menu/pages/Menupage'),
-
-);
 const LazyCategories = React.lazy(
       ()=>import ('@/features/Menu/pages/Addmenupage')
 
@@ -16,11 +13,7 @@ const LazyCategories = React.lazy(
 export const MenuRoutes:RouteObject[]=[
     {
         path:'/menu',
-        element:(
-            <LazyRoute>
-                <LazyMenu/>
-             </LazyRoute>
-        )
+        element: <Menupage />
     },
     {
        path:'/menu-add',

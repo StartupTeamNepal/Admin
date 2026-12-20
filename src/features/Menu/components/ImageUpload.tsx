@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { uploadMenuItemImage } from "../api/MenuItems";
+import { optimizeImageForUpload } from "../utils/imageOptimization";
 
 interface ImageUploadProps {
   imageUrl: string | null;
@@ -66,19 +67,16 @@ export default function ImageUpload({
     setUploading(true);
 
     try {
-      const response = await uploadMenuItemImage(file);
+      const optimizedFile = await optimizeImageForUpload(file);
+      const response = await uploadMenuItemImage(optimizedFile);
 
       const objectKey = response.data?.objectKey;
-      const previewUrl = response.data?.accessUrl;
 
       if (!response.success || !objectKey) {
         throw new Error(response.message || "Image upload failed.");
       }
 
-      if (previewUrl) {
-        setImagePreview(previewUrl);
-      }
-
+      // Keep local blob preview to avoid re-downloading from the remote server
       // Save objectKey to record
       onImageUrlChange(objectKey);
     } catch (err) {
@@ -117,6 +115,7 @@ export default function ImageUpload({
           <img
             src={imagePreview ?? imageUrl ?? ""}
             alt="Dish preview"
+            decoding="async"
             className="h-48 w-full rounded-lg border object-cover"
           />
 

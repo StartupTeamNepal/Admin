@@ -1,9 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Clock, MoreVertical, Pencil, Trash2, UtensilsCrossed } from "lucide-react";
 import type { MenuItem } from "../api/MenuItems";
+import { getFallbackImageUrl } from "../utils/menuCache";
+import { evictCachedImage } from "../utils/imageOptimization";
 
 export interface MenuCardProps {
   item: MenuItem;
+  priority?: "high" | "eager" | "lazy";
   onSelect?: (item: MenuItem) => void;
   /** If provided, an "Edit dish" entry appears in the 3-dot menu */
   onEdit?: (item: MenuItem) => void;
@@ -18,23 +21,59 @@ function formatPrice(value: number | string): string {
 
 export default function MenuCard({
   item,
+  priority = "lazy",
   onSelect,
   onEdit,
   onDelete,
 }: MenuCardProps) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [overrideState, setOverrideState] = useState<{
+    baseSrc: string;
+    src: string;
+  } | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   const hasMenu = Boolean(onEdit || onDelete);
-  const showImage = Boolean(item.imageUrl) && !imageFailed;
+  const overrideSrc =
+    overrideState && overrideState.baseSrc === item.imageUrl
+      ? overrideState.src
+      : null;
+  const activeSrc = overrideSrc ?? item.imageUrl;
+  const imageFailed = Boolean(activeSrc) && failedSrc === activeSrc;
+  const showImage = Boolean(activeSrc) && !imageFailed;
+  const imageLoaded = Boolean(activeSrc) && loadedSrc === activeSrc;
 
-  // Reset the fallback if the image url changes
-  useEffect(() => {
-    setImageFailed(false);
-  }, [item.imageUrl]);
+  // Show cached images immediately without a skeleton flash
+  useLayoutEffect(() => {
+    if (
+      activeSrc &&
+      imgRef.current?.complete &&
+      imgRef.current.naturalWidth > 0
+    ) {
+      setLoadedSrc(activeSrc);
+    }
+  }, [activeSrc]);
+
+  const handleImageError = () => {
+    if (activeSrc) {
+      evictCachedImage(activeSrc);
+    }
+    if (!overrideSrc && activeSrc) {
+      const fallback = getFallbackImageUrl(item.id, activeSrc);
+      if (fallback) {
+        setOverrideState({ baseSrc: item.imageUrl, src: fallback });
+        return;
+      }
+    }
+    setFailedSrc(activeSrc);
+  };
 
   useEffect(() => {
+    if (!isMenuOpen) return;
+
     function handleClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setIsMenuOpen(false);
@@ -49,7 +88,7 @@ export default function MenuCard({
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, []);
+  }, [isMenuOpen]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (!onSelect || e.target !== e.currentTarget) return;
@@ -74,13 +113,27 @@ export default function MenuCard({
       {/* Image */}
       <div className="relative h-44 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
         {showImage ? (
-          <img
-            src={item.imageUrl}
-            alt={item.name}
-            loading="lazy"
-            onError={() => setImageFailed(true)}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+          <>
+            {!imageLoaded && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 animate-pulse bg-slate-200/80 dark:bg-slate-700/60"
+              />
+            )}
+            <img
+              ref={imgRef}
+              src={activeSrc}
+              alt={item.name}
+              width={400}
+              height={176}
+              loading={priority === "lazy" ? "lazy" : "eager"}
+              fetchPriority={priority === "high" ? "high" : undefined}
+              decoding="async"
+              onLoad={() => setLoadedSrc(activeSrc)}
+              onError={handleImageError}
+              className="relative z-10 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          </>
         ) : (
           <div
             className="flex h-full flex-col items-center justify-center gap-2 text-slate-400 dark:text-slate-500"
@@ -97,14 +150,14 @@ export default function MenuCard({
 
         {/* Category chip */}
         {item.categoryName && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm backdrop-blur dark:bg-slate-900/85 dark:text-slate-200">
+          <span className="absolute left-2.5 top-2.5 z-20 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm backdrop-blur dark:bg-slate-900/85 dark:text-slate-200">
             {item.categoryName}
           </span>
         )}
 
         {/* Menu */}
         {hasMenu && (
-          <div className="absolute right-2 top-2" ref={menuRef}>
+          <div className="absolute right-2 top-2 z-20" ref={menuRef}>
             <button
               type="button"
               aria-label={`Options for ${item.name}`}

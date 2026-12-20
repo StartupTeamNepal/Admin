@@ -3,6 +3,8 @@ import AddButton from "../components/AddButton";
 import MenuCard from "../components/Menucard";
 import { useLocation, useNavigate } from "react-router";
 import { getMenuItems, type MenuItem } from "../api/MenuItems";
+import { getCachedMenuItems, setCachedMenuItems } from "../utils/menuCache";
+import { preconnectImageOrigins } from "../utils/imageOptimization";
 
 interface CategoryGroup {
   name: string;
@@ -18,8 +20,8 @@ export default function Menupage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [items, setItems] = useState<MenuItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<MenuItem[]>(() => getCachedMenuItems() ?? []);
+  const [loading, setLoading] = useState(() => getCachedMenuItems() === null);
   const [error, setError] = useState<string | null>(null);
 
   const handleAddMenu = () => {
@@ -28,19 +30,29 @@ export default function Menupage() {
 
   const fetchMenuItems = async () => {
     try {
-      setLoading(true);
+      if (!getCachedMenuItems()) {
+        setLoading(true);
+      }
       setError(null);
 
       const response = await getMenuItems();
+      const nextItems = setCachedMenuItems(response.data.items);
+      preconnectImageOrigins(nextItems.map((i) => i.imageUrl));
 
-      setItems(response.data.items);
+      setItems(nextItems);
     } catch (error) {
       console.error("Failed to fetch menu items:", error);
-      setError("Failed to load menu items.");
+      if (!getCachedMenuItems()?.length) {
+        setError("Failed to load menu items.");
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    preconnectImageOrigins(items.map((i) => i.imageUrl));
+  }, [items]);
 
   useEffect(() => {
     fetchMenuItems();
@@ -70,6 +82,30 @@ export default function Menupage() {
 
     return result;
   }, [items]);
+
+  const priorityById = useMemo(() => {
+    const map = new Map<string, "high" | "eager" | "lazy">();
+    let imageIndex = 0;
+
+    for (const group of groups) {
+      for (const item of group.items) {
+        if (!item.imageUrl) {
+          map.set(item.id, "lazy");
+          continue;
+        }
+        if (imageIndex < 2) {
+          map.set(item.id, "high");
+        } else if (imageIndex < 6) {
+          map.set(item.id, "eager");
+        } else {
+          map.set(item.id, "lazy");
+        }
+        imageIndex += 1;
+      }
+    }
+
+    return map;
+  }, [groups]);
 
   const totalDishes = groups.reduce((sum, g) => sum + g.items.length, 0);
 
@@ -161,12 +197,20 @@ export default function Menupage() {
           )}
 
           <div className="flex flex-col gap-10">
-            {groups.map((group) => (
+            {groups.map((group, groupIndex) => (
               <section
                 key={group.name}
                 id={slug(group.name)}
                 aria-labelledby={`${slug(group.name)}-title`}
                 className="scroll-mt-4"
+                style={
+                  groupIndex >= 2
+                    ? {
+                        contentVisibility: "auto",
+                        containIntrinsicSize: "auto 320px",
+                      }
+                    : undefined
+                }
               >
                 {/* Category header */}
                 <div className="mb-4 flex items-center gap-3">
@@ -191,6 +235,7 @@ export default function Menupage() {
                     <MenuCard
                       key={item.id}
                       item={item}
+                      priority={priorityById.get(item.id) ?? "lazy"}
                       // Adjust this route to match your edit page.
                       onEdit={(dish) => navigate(`/menu-edit/${dish.id}`)}
                     />

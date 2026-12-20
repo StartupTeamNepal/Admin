@@ -1,4 +1,5 @@
 import api from "@/shared/api/axiosInstance";
+import { invalidateMenuItemsCache } from "../utils/menuCache";
 
  // Types
  
@@ -135,6 +136,7 @@ export const createMenuItem = async (
     data
   );
 
+  invalidateMenuItemsCache();
   return response.data;
 };
 
@@ -148,6 +150,7 @@ export const updateMenuItem = async (
     data
   );
 
+  invalidateMenuItemsCache();
   return response.data;
 };
 
@@ -159,6 +162,7 @@ export const deleteMenuItem = async (
     `/api/admin/v1/menu-items/${id}`
   );
 
+  invalidateMenuItemsCache();
   return response.data;
 };
 

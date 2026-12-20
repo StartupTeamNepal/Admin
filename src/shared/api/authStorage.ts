@@ -54,4 +54,20 @@ export function clearTokens(): void {
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
   localStorage.removeItem(EXPIRES_AT_KEY);
+
+  try {
+    localStorage.removeItem("rms:menu-items:v1");
+  } catch {
+    // Ignore storage errors
+  }
+
+  if (typeof navigator !== "undefined" && navigator.serviceWorker?.controller) {
+    navigator.serviceWorker.controller.postMessage({
+      type: "CLEAR_IMAGE_CACHE",
+    });
+  }
+
+  if (typeof window !== "undefined" && "caches" in window) {
+    window.caches.delete("rms-menu-images-v1").catch(() => {});
+  }
 }
