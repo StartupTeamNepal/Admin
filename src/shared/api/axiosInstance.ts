@@ -8,28 +8,32 @@ import {
 } from './authStorage';
 
 const baseURL = (import.meta.env.VITE_API_URL || '').trim();
-// const apiKey = (import.meta.env.VITE_API_KEY  || '').trim();
-const apiKey = import.meta.env.VITE_X_API_KEY 
+const apiKey = (import.meta.env.VITE_X_API_KEY || '').trim();
 
-console.log('API Key exists:', !!apiKey);
-// console.log('API Key length:', apiKey.length);
+if (!apiKey) {
+  console.warn('VITE_X_API_KEY is not set; X-API-Key header will be omitted.');
+}
+
+const defaultHeaders: Record<string, string> = {
+  'Content-Type': 'application/json',
+  ...(apiKey ? { 'X-API-Key': apiKey } : {}),
+};
 
 const api = axios.create({
   baseURL,
-  headers: {
-    'Content-Type': 'application/json',
-    'x-api-key': apiKey,
-  },
+  headers: defaultHeaders,
   timeout: 10000,
 });
 
 const refreshClient = axios.create({
   baseURL,
-  headers: {
-    'Content-Type': 'application/json',
-    'x-api-key': apiKey,
-  },
+  headers: defaultHeaders,
   timeout: 10000,
+});
+
+refreshClient.interceptors.request.use((config) => {
+  if (apiKey) config.headers.set('X-API-Key', apiKey);
+  return config;
 });
 
 const REFRESH_URL = '/api/admin/v1/auth/refresh-token';
@@ -103,6 +107,7 @@ api.interceptors.request.use(async (config) => {
   }
   const token = getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (apiKey) config.headers.set('X-API-Key', apiKey);
   return config;
 });
 
@@ -126,6 +131,7 @@ api.interceptors.response.use(
     try {
       const newToken = await refreshAccessToken();
       original.headers.Authorization = `Bearer ${newToken}`;
+      if (apiKey) original.headers.set('X-API-Key', apiKey);
       return api(original);
     } catch (refreshError) {
       logout();

@@ -106,7 +106,7 @@ export interface ItemUnitResponse {
 
 export const getInventoryItems = async (): Promise<InventoryItemsResponse> => {
   const response = await api.get<InventoryItemsResponse>(
-    "api/admin/v1/inventory/items",
+    "/api/admin/v1/inventory/items",
   );
 
   return response.data;
@@ -117,7 +117,7 @@ export const getInventoryItemById = async (
   id: string
 ): Promise<InventoryItemResponse> => {
   const response = await api.get<InventoryItemResponse>(
-    `api/admin/v1/inventory/items/${id}`,
+    `/api/admin/v1/inventory/items/${id}`,
   );
 
   return response.data;
@@ -126,7 +126,7 @@ export const getInventoryItemById = async (
 // GET
 export const getCategories = async (): Promise<CategoryResponse> => {
   const response = await api.get<CategoryResponse>(
-    "api/admin/v1/inventory/categories",
+    "/api/admin/v1/inventory/categories",
   );
 
   return response.data;
@@ -137,7 +137,7 @@ export const getCategoryById = async (
   id: string
 ): Promise<CategoryResponse> => {
   const response = await api.get<CategoryResponse>(
-    `api/admin/v1/inventory/categories/${id}`,
+    `/api/admin/v1/inventory/categories/${id}`,
   );
 
   return response.data;
@@ -157,7 +157,7 @@ export const getItemUnitById = async (
   id: string
 ): Promise<ItemUnitResponse> => {
   const response = await api.get<ItemUnitResponse>(
-    `api/admin/v1/inventory/units/${id}`,
+    `/api/admin/v1/inventory/units/${id}`,
   );
 
   return response.data;
@@ -168,7 +168,7 @@ export const createInventoryItem = async (
   data: CreateInventoryItemRequest
 ): Promise<CreateInventoryItemResponse> => {
   const response = await api.post<CreateInventoryItemResponse>(
-    "api/admin/v1/inventory/items",
+    "/api/admin/v1/inventory/items",
     data
   );
   return response.data;
@@ -179,7 +179,7 @@ export const createCategory = async (
   data: CreateCategoryRequest
 ): Promise<CreateCategoryResponse> => {
   const response = await api.post<CreateCategoryResponse>(
-    "api/admin/v1/inventory/categories",
+    "/api/admin/v1/inventory/categories",
     data
   );
 
@@ -191,7 +191,7 @@ export const createItemUnit = async (
   data: CreateItemUnitRequest
 ): Promise<ItemUnitResponse> => {
   const response = await api.post<ItemUnitResponse>(
-    "api/admin/v1/inventory/units",
+    "/api/admin/v1/inventory/units",
     data
   );
 
