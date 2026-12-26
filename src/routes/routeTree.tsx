@@ -20,6 +20,8 @@ import { ProfileRoutes } from "@/features/Profile/route";
 import { MenuRoutes } from "@/features/Menu/route";
 import RestaurantRegistrationForm from "@/features/auth/forms/RegistrationForm";
 import VerificationForm from "@/features/auth/forms/CodeVerificationForm";
+import SettingsHome from "@/features/Settings/pages/SettingsHome";
+import { SettingsRoutes } from "@/features/Settings/route";
 const protectedRoutes :RouteObject[]=[
 
 ...RestaurantTableRoutes,
@@ -29,7 +31,8 @@ const protectedRoutes :RouteObject[]=[
 ...ReportRoutes,
 ...NotificationRoutes,
 ...ProfileRoutes,
-...MenuRoutes
+...MenuRoutes,
+...SettingsRoutes
 ]
 
  
