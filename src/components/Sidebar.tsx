@@ -1,4 +1,4 @@
-import { Home,Table,Box,Group,Coins,FileText,Menu } from "lucide-react"
+import { Home,Table,Box,Group,Coins,FileText,Menu, Settings } from "lucide-react"
   
 import {
   Sidebar,
@@ -19,7 +19,8 @@ const items = [
     {title:"Staff",url:"/staff",icon:Group},
     {title:"Billing",url:"/billing",icon:Coins},
     {title:"Report",url:"/reports",icon:FileText},
-    {title:"Menu",url:"/menu",icon:Menu}
+    {title:"Menu",url:"/menu",icon:Menu},
+    {title:"Settings",url:"/settings",icon:Settings}
  
  
 ]
