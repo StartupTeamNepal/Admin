@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Palette, } from "lucide-react";
 
 import { type Settings } from "../api/links";
-import { Label } from "radix-ui";
 
 export default function BrandingForm({
   settingsData,

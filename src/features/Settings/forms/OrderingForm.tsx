@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Toggle from "../components/Toggle";
+import Toggle from "../components/ui/Toggle";
 import { ShoppingCart } from "lucide-react";
 
 import { type Settings } from "../api/links";

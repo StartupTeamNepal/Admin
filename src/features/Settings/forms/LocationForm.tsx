@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useForm, useFormContext } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -12,11 +11,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import Toggle from "../components/Toggle";
+import Toggle from "../components/ui/Toggle";
 import { MapPin, Settings } from "lucide-react";
 
 import { type Settings as SettingsType } from "../api/links";
@@ -34,7 +32,9 @@ export default function LocationForm({
     formState: { errors },
   } = useFormContext<SettingsType>();
   return (
-    <Card className="w-full max-w-md">
+    <Card 
+    // className="w-full max-w-md"
+    >
       <CardHeader>
         <CardTitle>
           <MapPin className="mr-2 inline-block h-4 w-4" />
